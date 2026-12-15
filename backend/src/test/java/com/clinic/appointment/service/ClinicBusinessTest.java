@@ -55,6 +55,13 @@ class ClinicBusinessTest extends ClinicSpringTest {
     private ScheduleTemplateRepository templates;
 
     @Test
+    void lockByIdCanRunWithoutOuterTransaction() {
+        OpenedClinic clinic = openClinic(LocalDate.of(2026, 12, 20), 2, 1);
+        assertTrue(slots.lockById(clinic.slots().get(0).getId()).isPresent());
+        assertTrue(slots.lockById(-1L).isEmpty());
+    }
+
+    @Test
     void generateSchedulesIsIdempotent() {
         OpenedClinic clinic = openClinic(LocalDate.of(2026, 12, 21), 3, 1);
         slots.deleteAll(clinic.slots());
