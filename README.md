@@ -56,12 +56,28 @@ npm install
 npm test
 ```
 
-## Docker
+## Docker 一键构建部署（推荐，默认国内源加速）
 
-需要 Docker Compose。
+需要安装并启动 Docker Desktop（或 Docker Engine + Compose V2）。脚本内置国内 Docker 镜像加速探测、阿里云 Maven 镜像（`maven.aliyun.com`）与 `npmmirror`（`registry.npmmirror.com`），构建启动就绪后会自动打印本机及局域网访问地址：
+
+**Windows（PowerShell）：**
+
+```powershell
+.\deploy.ps1
+```
+
+**Linux / macOS / Git Bash：**
 
 ```bash
-docker compose up --build
+chmod +x deploy.sh && ./deploy.sh
+```
+
+常用参数：`.\deploy.ps1 -Pull`（拉取最新代码后部署）、`.\deploy.ps1 -Registry official`（改用 Docker 官方/Daemon 默认源）、`.\deploy.ps1 -Down`（停止服务）、`.\deploy.ps1 -Reset`（停止并清空 MySQL 数据卷）；对应 Linux 参数为 `--pull`、`--registry official`、`--down`、`--reset`。
+
+也可以手动执行原生命令：
+
+```bash
+docker compose up -d --build
 ```
 
 - 前端：<http://localhost:5173>
