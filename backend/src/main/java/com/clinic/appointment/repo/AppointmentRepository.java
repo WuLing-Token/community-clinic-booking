@@ -47,8 +47,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
             where a.doctorId = :doctorId and a.workDate = :date and a.period = :period
               and a.status not in :excluded
             """)
-    int maxQueueNo(@Param("doctorId") Long doctorId, @Param("date") LocalDate date, @Param("period") String period,
-                   @Param("excluded") Collection<VisitStatus> excluded);
+    Long maxQueueNo(@Param("doctorId") Long doctorId, @Param("date") LocalDate date, @Param("period") String period,
+                    @Param("excluded") Collection<VisitStatus> excluded);
 
     List<Appointment> findByDoctorIdAndWorkDateAndStatusOrderByPassedAscQueueNoAscIdAsc(
             Long doctorId, LocalDate workDate, VisitStatus status);
@@ -60,4 +60,31 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     long countByScheduleIdAndStatusIn(Long scheduleId, Collection<VisitStatus> statuses);
 
     List<Appointment> findByScheduleId(Long scheduleId);
+
+    List<Appointment> findByStatus(VisitStatus status);
+
+    List<Appointment> findByStatusAndFollowUpDateGreaterThanEqual(VisitStatus status, LocalDate followUpDate);
+
+    List<Appointment> findByStatusIn(Collection<VisitStatus> statuses);
+
+    boolean existsByAppointmentNo(String appointmentNo);
+
+    long countByVisitorIdAndStatusIn(Long visitorId, Collection<VisitStatus> statuses);
+
+    @Query("""
+            select a from Appointment a
+            where a.status = :status and a.holdExpireAt is not null and a.holdExpireAt <= :time
+            """)
+    List<Appointment> findUnpaidDue(@Param("status") VisitStatus status, @Param("time") LocalDateTime time);
+
+    @Query("""
+            select a from Appointment a
+            where (:date is null or a.workDate = :date)
+              and (:status is null or a.status = :status)
+              and (:departmentId is null or a.departmentId = :departmentId)
+              and (:doctorId is null or a.doctorId = :doctorId)
+            order by a.createdAt desc
+            """)
+    List<Appointment> search(@Param("date") LocalDate date, @Param("status") VisitStatus status,
+                             @Param("departmentId") Long departmentId, @Param("doctorId") Long doctorId);
 }

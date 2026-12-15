@@ -1,5 +1,6 @@
 package com.clinic.appointment.domain;
 
+import com.clinic.appointment.common.AppClock;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -51,7 +52,7 @@ public class NoShowRecord {
     @PrePersist
     public void prePersist() {
         if (recordedAt == null) {
-            recordedAt = LocalDateTime.now();
+            recordedAt = AppClock.dateTime();
         }
     }
 }
