@@ -9,14 +9,16 @@
       description="请直接到急诊门口就诊，不要在线上等待。"
     />
     <p v-else-if="dept" class="lead">{{ dept.location }} · 挂号费 {{ money(dept.regFee) }}</p>
-    <button v-for="item in doctors" :key="item.id" class="doc" type="button" @click="go(item)">
-      <div>
-        <strong>{{ item.realName }}</strong>
-        <span>{{ item.title }}</span>
-        <em>{{ item.specialty }}</em>
-      </div>
-      <span class="go">选号</span>
-    </button>
+    <div class="doc-grid">
+      <button v-for="item in doctors" :key="item.id" class="doc" type="button" @click="go(item)">
+        <div>
+          <strong>{{ item.realName }}</strong>
+          <span>{{ item.title }}</span>
+          <em>{{ item.specialty }}</em>
+        </div>
+        <span class="go">选号</span>
+      </button>
+    </div>
     <p v-if="!loading && !doctors.length && !isEmergency" class="empty-copy">本科室暂无出诊医生</p>
   </div>
 </template>
@@ -56,7 +58,12 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.lead { color: var(--muted); margin-bottom: 12px; }
+.lead { color: var(--muted); margin-bottom: 14px; }
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
 .doc {
   width: 100%;
   display: flex;
@@ -66,10 +73,16 @@ onMounted(async () => {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
 }
+.doc:hover { border-color: var(--brand); }
 .doc strong { display: block; font-size: 18px; }
 .doc span, .doc em { display: block; color: var(--muted); font-size: 12px; font-style: normal; margin-top: 3px; }
 .go { color: var(--brand); font-weight: 650; }
+@media (max-width: 859px) {
+  .doc-grid { grid-template-columns: 1fr; gap: 10px; }
+  .doc { padding: 14px; }
+}
 </style>

@@ -1,22 +1,26 @@
 <template>
   <div v-loading="loading">
-    <el-button type="primary" @click="open()">新增就诊人</el-button>
-    <article v-for="item in list" :key="item.id" class="card">
-      <div class="top">
-        <strong>{{ item.name }}</strong>
-        <span class="chronic" v-if="item.chronicFlag">慢病</span>
-      </div>
-      <p>{{ item.relationship }} · {{ item.sex || '未填性别' }} · {{ item.age ?? '-' }} 岁</p>
-      <p class="muted">{{ item.phone || '未留手机' }}</p>
-      <p v-if="item.chronicTags?.length">{{ item.chronicTags.join('、') }}</p>
-      <p :class="item.noShowCount >= 3 ? 'danger' : 'muted'">近 90 天爽约 {{ item.noShowCount }} 次，满 3 次将不能预约</p>
-      <div class="actions">
-        <el-button size="small" @click="open(item)">编辑</el-button>
-        <el-button size="small" @click="remove(item)">删除</el-button>
-      </div>
-    </article>
+    <div class="head-bar">
+      <el-button type="primary" @click="open()">新增就诊人</el-button>
+    </div>
+    <div class="card-grid">
+      <article v-for="item in list" :key="item.id" class="card">
+        <div class="top">
+          <strong>{{ item.name }}</strong>
+          <span class="chronic" v-if="item.chronicFlag">慢病</span>
+        </div>
+        <p>{{ item.relationship }} · {{ item.sex || '未填性别' }} · {{ item.age ?? '-' }} 岁</p>
+        <p class="muted">{{ item.phone || '未留手机' }}</p>
+        <p v-if="item.chronicTags?.length">{{ item.chronicTags.join('、') }}</p>
+        <p :class="item.noShowCount >= 3 ? 'danger' : 'muted'">近 90 天爽约 {{ item.noShowCount }} 次，满 3 次将不能预约</p>
+        <div class="actions">
+          <el-button size="small" @click="open(item)">编辑</el-button>
+          <el-button size="small" @click="remove(item)">删除</el-button>
+        </div>
+      </article>
+    </div>
 
-    <el-dialog v-model="visible" :title="form.id ? '编辑就诊人' : '新增就诊人'" width="92%">
+    <el-dialog v-model="visible" :title="form.id ? '编辑就诊人' : '新增就诊人'" width="min(520px, 92vw)">
       <el-form label-position="top">
         <el-form-item label="姓名"><el-input v-model="form.name" /></el-form-item>
         <el-form-item label="关系">
@@ -116,9 +120,19 @@ onMounted(load)
 </script>
 
 <style scoped>
-.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 10px; }
+.head-bar { margin-bottom: 14px; }
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .top { display: flex; justify-content: space-between; align-items: center; }
 .muted { color: var(--muted); }
 .danger { color: #c45656; }
-.actions { display: flex; gap: 8px; margin-top: 8px; }
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+@media (max-width: 859px) {
+  .card-grid { grid-template-columns: 1fr; gap: 10px; }
+  .card { padding: 14px; }
+}
 </style>

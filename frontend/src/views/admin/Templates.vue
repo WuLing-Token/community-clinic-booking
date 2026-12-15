@@ -5,7 +5,7 @@
         <h2>周模板排班</h2>
         <p>医生 × 星期 × 上午/下午。点单元格编辑时段和号源数。</p>
       </div>
-      <el-select v-model="departmentId" clearable placeholder="全部科室" style="width: 180px" @change="load">
+      <el-select v-model="departmentId" clearable placeholder="全部科室" class="dept-filter" @change="load">
         <el-option v-for="item in departments" :key="item.id" :label="item.name" :value="item.id" />
       </el-select>
     </div>
@@ -153,7 +153,11 @@ onMounted(load)
 </script>
 
 <style scoped>
+.dept-filter { width: 180px; }
 .cell { display: block; width: 100%; text-align: left; border: 1px dashed #c5ddd9; background: #f8fbfa; border-radius: 8px; margin: 4px 0; padding: 6px; cursor: pointer; }
 .cell b, .cell span { display: block; font-size: 12px; }
 .cell.off { opacity: 0.55; }
+@media (max-width: 859px) {
+  .dept-filter { width: 100%; }
+}
 </style>

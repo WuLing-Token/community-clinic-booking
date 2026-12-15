@@ -5,27 +5,29 @@
         {{ item.label }}
       </button>
     </div>
-    <article v-for="item in list" :key="item.id" class="card">
-      <div class="top">
-        <StatusTag :status="item.status" :passed="item.passed" :chronic="item.chronicRevisit" />
-        <small>{{ item.appointmentNo }}</small>
-      </div>
-      <h3>{{ item.departmentName }} · {{ item.doctorName }}</h3>
-      <p>{{ shortDate(item.workDate) }} {{ item.periodLabel }} {{ hm(item.visitTime) }}-{{ hm(item.visitEndTime) }}</p>
-      <p class="muted">{{ item.visitorName }} · {{ item.location }} · {{ item.queueNo == null ? '未签到' : `排队号 ${item.queueNo}` }}</p>
-      <p class="muted">{{ item.payStatusLabel }} · {{ money(item.regFee) }}</p>
-      <p v-if="item.status === 'CHECKED_IN'">前面还有 {{ item.aheadCount ?? 0 }} 人</p>
-      <div class="actions">
-        <el-button v-if="item.status === 'UNPAID'" type="primary" size="small" @click="router.push(`/patient/pay/${item.id}`)">去支付</el-button>
-        <el-button v-if="item.status === 'BOOKED' && item.workDate === today" type="primary" size="small" @click="checkIn(item)">签到</el-button>
-        <el-button v-if="item.status === 'CHECKED_IN' || item.status === 'IN_VISIT'" size="small" @click="router.push(`/patient/queue/${item.id}`)">候诊进度</el-button>
-        <el-button v-if="item.status === 'UNPAID' || item.status === 'BOOKED'" size="small" @click="openMove(item)">改约</el-button>
-        <el-button v-if="item.status === 'UNPAID' || item.status === 'BOOKED'" size="small" @click="cancel(item)">取消</el-button>
-      </div>
-    </article>
+    <div class="card-grid">
+      <article v-for="item in list" :key="item.id" class="card">
+        <div class="top">
+          <StatusTag :status="item.status" :passed="item.passed" :chronic="item.chronicRevisit" />
+          <small>{{ item.appointmentNo }}</small>
+        </div>
+        <h3>{{ item.departmentName }} · {{ item.doctorName }}</h3>
+        <p>{{ shortDate(item.workDate) }} {{ item.periodLabel }} {{ hm(item.visitTime) }}-{{ hm(item.visitEndTime) }}</p>
+        <p class="muted">{{ item.visitorName }} · {{ item.location }} · {{ item.queueNo == null ? '未签到' : `排队号 ${item.queueNo}` }}</p>
+        <p class="muted">{{ item.payStatusLabel }} · {{ money(item.regFee) }}</p>
+        <p v-if="item.status === 'CHECKED_IN'">前面还有 {{ item.aheadCount ?? 0 }} 人</p>
+        <div class="actions">
+          <el-button v-if="item.status === 'UNPAID'" type="primary" size="small" @click="router.push(`/patient/pay/${item.id}`)">去支付</el-button>
+          <el-button v-if="item.status === 'BOOKED' && item.workDate === today" type="primary" size="small" @click="checkIn(item)">签到</el-button>
+          <el-button v-if="item.status === 'CHECKED_IN' || item.status === 'IN_VISIT'" size="small" @click="router.push(`/patient/queue/${item.id}`)">候诊进度</el-button>
+          <el-button v-if="item.status === 'UNPAID' || item.status === 'BOOKED'" size="small" @click="openMove(item)">改约</el-button>
+          <el-button v-if="item.status === 'UNPAID' || item.status === 'BOOKED'" size="small" @click="cancel(item)">取消</el-button>
+        </div>
+      </article>
+    </div>
     <p v-if="!loading && !list.length" class="empty-copy">没有挂号记录</p>
 
-    <el-dialog v-model="move.visible" title="改约" width="92%">
+    <el-dialog v-model="move.visible" title="改约" width="min(520px, 92vw)">
       <p class="muted">改约会释放原号源并占用新号源。待支付订单会重新计算 10 分钟支付时限；已支付不用重新付款。</p>
       <div class="dates">
         <button v-for="day in move.days" :key="day" type="button" :class="{ on: move.date === day }" @click="move.date = day; move.slotId = null">
@@ -149,13 +151,23 @@ onMounted(load)
   background: #fff;
   border-radius: 999px;
   padding: 6px 12px;
+  cursor: pointer;
 }
 .filters button.on, .dates button.on, .slots button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
 .slots { flex-wrap: wrap; margin-top: 10px; }
 .slots button.off { background: #eef1f0; color: #9aa8a6; }
-.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .top { display: flex; justify-content: space-between; gap: 8px; }
 .top small, .muted { color: var(--muted); }
 .card h3 { margin: 8px 0 4px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+@media (max-width: 859px) {
+  .card-grid { grid-template-columns: 1fr; gap: 10px; }
+  .card { padding: 14px; }
+}
 </style>

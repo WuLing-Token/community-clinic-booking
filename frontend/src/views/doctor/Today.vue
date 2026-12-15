@@ -52,7 +52,7 @@
         <template #default="{ row }"><StatusTag :status="row.status" :passed="row.passed" :chronic="row.chronicRevisit" /></template>
       </el-table-column>
       <el-table-column prop="symptomText" label="主诉" min-width="140" />
-      <el-table-column label="操作" width="220" fixed="right">
+      <el-table-column label="操作" width="190">
         <template #default="{ row }">
           <el-button link type="primary" :disabled="!isNext(row) || busy" @click="run('call-next')">开始就诊</el-button>
           <el-button link type="danger" :disabled="row.status !== 'BOOKED' || busy" @click="markNoShow(row)">标记爽约</el-button>
@@ -164,7 +164,11 @@ onMounted(load)
 
 <style scoped>
 .current { background: #fff; border: 1px solid #b7ddd8; border-left: 4px solid var(--brand); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-.top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-.gap { margin-top: 8px; }
+.top { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+.gap { margin-top: 8px; max-width: 100%; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+@media (max-width: 859px) {
+  .current { padding: 12px; }
+  .top h3 { font-size: 16px; }
+}
 </style>

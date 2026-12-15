@@ -3,14 +3,16 @@
     <section v-if="queue" class="board">
       <p>{{ queue.departmentName }} · {{ queue.doctorName }}</p>
       <p class="place">{{ queue.location }}</p>
-      <div class="mine">
-        <span>我的排队号</span>
-        <strong>{{ queue.queueNo }}</strong>
-      </div>
-      <div class="now">
-        <span>当前叫号</span>
-        <strong>{{ queue.currentQueueNo ?? '尚未叫号' }}</strong>
-        <em v-if="queue.currentVisitorName">{{ queue.currentVisitorName }}</em>
+      <div class="queue-grid">
+        <div class="mine">
+          <span>我的排队号</span>
+          <strong>{{ queue.queueNo }}</strong>
+        </div>
+        <div class="now">
+          <span>当前叫号</span>
+          <strong>{{ queue.currentQueueNo ?? '尚未叫号' }}</strong>
+          <em v-if="queue.currentVisitorName">{{ queue.currentVisitorName }}</em>
+        </div>
       </div>
       <p v-if="queue.status === 'CHECKED_IN'" class="ahead">前面还有 <b>{{ queue.aheadCount ?? 0 }}</b> 人</p>
       <p v-else-if="queue.status === 'IN_VISIT'" class="ahead">正在就诊，请进入诊室</p>
@@ -55,18 +57,36 @@ onUnmounted(() => window.clearInterval(timer))
 </script>
 
 <style scoped>
-.board { background: #fff; border-radius: 18px; padding: 18px; border: 1px solid var(--line); text-align: center; }
+.board {
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px 32px;
+  max-width: 760px;
+  margin: 16px auto;
+  border: 1px solid var(--line);
+  text-align: center;
+}
 .place { color: var(--muted); margin-top: 4px; }
+.queue-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
 .mine, .now {
-  margin-top: 16px;
   background: var(--brand-soft);
   border-radius: 16px;
-  padding: 14px;
+  padding: 18px 14px;
 }
 .now { background: #fff8ee; }
 .mine span, .now span, .now em { display: block; color: var(--muted); font-style: normal; }
 .mine strong, .now strong { display: block; font-size: 56px; line-height: 1.1; color: var(--brand-dark); }
-.ahead { margin: 16px 0; font-size: 18px; }
+.ahead { margin: 18px 0; font-size: 18px; }
 .ahead b { font-size: 28px; color: var(--brand-dark); }
 .gap { margin-top: 12px; }
+@media (max-width: 859px) {
+  .board { max-width: none; margin: 0; padding: 18px; }
+  .queue-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+  .mine, .now { padding: 14px; }
+}
 </style>

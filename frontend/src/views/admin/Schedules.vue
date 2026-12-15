@@ -6,7 +6,7 @@
         <p>按周模板批量生成，发布后患者才能看到。展开行查看每个时段的占用。</p>
       </div>
     </div>
-    <el-form inline>
+    <el-form inline class="filter-bar">
       <el-form-item label="日期">
         <el-date-picker v-model="gen.dates" type="daterange" value-format="YYYY-MM-DD" />
       </el-form-item>
@@ -18,7 +18,7 @@
       <el-form-item label="直接发布"><el-switch v-model="gen.publish" /></el-form-item>
       <el-button type="primary" :loading="generating" @click="generate">批量生成</el-button>
     </el-form>
-    <el-form inline>
+    <el-form inline class="filter-bar">
       <el-date-picker v-model="query.dates" type="daterange" value-format="YYYY-MM-DD" @change="load" />
       <el-select v-model="query.departmentId" clearable placeholder="科室" style="width: 140px" @change="load">
         <el-option v-for="item in departments" :key="item.id" :label="item.name" :value="item.id" />
@@ -144,8 +144,12 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.filter-bar { margin-bottom: 10px; }
 .bar { height: 8px; background: #e7eeec; border-radius: 99px; overflow: hidden; width: 120px; display: inline-block; margin-right: 8px; vertical-align: middle; }
 .bar i { display: block; height: 100%; background: var(--brand); }
 .pill { display: inline-block; margin: 4px; padding: 4px 8px; border-radius: 8px; background: #e7f5f3; font-size: 12px; }
 .pill.off { background: #eef1f0; color: #8b9896; }
+@media (max-width: 859px) {
+  .filter-bar .el-select { width: 100% !important; }
+}
 </style>

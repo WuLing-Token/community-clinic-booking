@@ -2,11 +2,11 @@
   <div v-loading="loading">
     <div class="page-head">
       <h2>用户</h2>
-      <div>
-        <el-select v-model="role" clearable placeholder="角色" style="width: 120px" @change="load">
+      <div class="filters">
+        <el-select v-model="role" clearable placeholder="角色" class="role-select" @change="load">
           <el-option label="患者" value="PATIENT" /><el-option label="医生" value="DOCTOR" /><el-option label="管理员" value="ADMIN" />
         </el-select>
-        <el-input v-model="keyword" placeholder="姓名或账号" style="width: 180px; margin-left: 8px" @keyup.enter="load" />
+        <el-input v-model="keyword" placeholder="姓名或账号" class="keyword-input" @keyup.enter="load" />
       </div>
     </div>
     <el-table :data="list" border>
@@ -51,3 +51,12 @@ async function toggle(row, active) {
 }
 onMounted(load)
 </script>
+
+<style scoped>
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.role-select { width: 120px; }
+.keyword-input { width: 180px; }
+@media (max-width: 859px) {
+  .role-select, .keyword-input { width: 100%; }
+}
+</style>

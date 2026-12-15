@@ -1,14 +1,10 @@
 <template>
   <div class="patient-app">
-    <div class="frame">
-      <header>
+    <aside class="patient-rail">
+      <div class="rail-brand">
         <strong>社区门诊</strong>
-        <span>{{ title }}</span>
-        <button type="button" @click="logout">退出</button>
-      </header>
-      <main>
-        <router-view />
-      </main>
+        <p>{{ session.realName || '患者' }} · 患者服务</p>
+      </div>
       <nav class="tabbar">
         <router-link to="/patient/home">
           <el-icon><House /></el-icon>
@@ -33,6 +29,21 @@
           <span>就诊人</span>
         </router-link>
       </nav>
+    </aside>
+    <div class="patient-workspace">
+      <header class="topbar">
+        <strong class="mobile-brand">社区门诊</strong>
+        <span class="page-title">{{ title }}</span>
+        <div class="topbar-actions">
+          <span class="user-chip">{{ session.realName || '患者' }}</span>
+          <button type="button" class="logout-btn" @click="logout">退出</button>
+        </div>
+      </header>
+      <main class="patient-main">
+        <div class="patient-container">
+          <router-view />
+        </div>
+      </main>
     </div>
   </div>
 </template>
@@ -58,53 +69,122 @@ function logout() {
 </script>
 
 <style scoped>
-.patient-app { min-height: 100vh; background: #d5e4e0; }
-.frame {
-  width: min(480px, 100%);
+.patient-app {
   min-height: 100vh;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
   background: var(--bg);
-  position: relative;
-  box-shadow: 0 0 0 1px rgba(14, 124, 116, 0.08);
 }
-header {
+.patient-rail {
   position: sticky;
   top: 0;
-  z-index: 10;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #fff;
-  border-bottom: 1px solid var(--line);
+  height: 100vh;
+  background: #0f3f3b;
+  color: #f4fffd;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
-header strong { color: var(--brand-dark); }
-header span { text-align: center; font-weight: 650; }
-header button { border: 0; background: transparent; color: var(--muted); }
-main { padding: 14px 14px 92px; }
+.rail-brand strong { display: block; font-size: 19px; letter-spacing: 0.04em; }
+.rail-brand p { margin-top: 6px; color: #9dccc6; font-size: 13px; }
 .tabbar {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(480px, 100%);
-  bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  background: #fff;
-  border-top: 1px solid var(--line);
-  padding-bottom: env(safe-area-inset-bottom);
-  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .tabbar a {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 2px;
-  padding: 8px 0 10px;
-  color: var(--muted);
-  font-size: 11px;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: #dff5f1;
+  font-size: 14px;
+  transition: background 0.15s ease;
 }
-.tabbar a.router-link-active { color: var(--brand); font-weight: 650; }
+.tabbar a:hover { background: rgba(255, 255, 255, 0.08); }
+.tabbar a.router-link-active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-weight: 650;
+}
 .tabbar .el-icon { font-size: 18px; }
+.patient-workspace { min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 60px;
+  padding: 0 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.mobile-brand { display: none; color: var(--brand-dark); }
+.page-title { font-size: 18px; font-weight: 650; }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.user-chip { color: var(--muted); font-size: 13px; }
+.logout-btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.logout-btn:hover { border-color: var(--brand); color: var(--brand); }
+.patient-main { padding: 24px 28px 40px; min-width: 0; }
+.patient-container { max-width: 1160px; margin: 0 auto; width: 100%; }
+
+@media (max-width: 859px) {
+  .patient-app { display: block; }
+  .patient-rail { display: contents; }
+  .rail-brand { display: none; }
+  .topbar {
+    height: auto;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+  .mobile-brand { display: block; }
+  .page-title { text-align: center; font-size: 16px; }
+  .user-chip { display: none; }
+  .logout-btn { border: 0; background: transparent; padding: 0; color: var(--muted); font-size: 14px; }
+  .patient-main { padding: 14px 14px 86px; }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 20;
+  }
+  .tabbar a {
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0 10px;
+    border-radius: 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .tabbar a:hover { background: transparent; }
+  .tabbar a.router-link-active {
+    background: transparent;
+    color: var(--brand);
+    font-weight: 650;
+  }
+}
 </style>

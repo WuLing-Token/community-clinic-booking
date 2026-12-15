@@ -81,3 +81,41 @@ h1, h2, h3, p { margin: 0; }
 .tip { display: inline-block; }
 
 .empty-copy { color: var(--muted); text-align: center; padding: 28px 8px; }
+
+.el-table { max-width: 100%; }
+
+@media (max-width: 859px) {
+  .page-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .page-head h2 { font-size: 19px; }
+  .panel { padding: 14px; border-radius: 12px; }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat { min-width: 0; padding: 10px 12px; }
+  .stat b { font-size: 19px; }
+  .el-dialog { width: min(520px, 92vw) !important; max-width: 92vw !important; }
+  .el-date-editor.el-input,
+  .el-date-editor.el-input__wrapper,
+  .el-range-editor.el-input__wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .el-form--inline {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .el-form--inline .el-form-item {
+    margin-right: 0 !important;
+    margin-bottom: 4px !important;
+    width: 100%;
+  }
+  .el-select, .el-input { max-width: 100%; }
+}

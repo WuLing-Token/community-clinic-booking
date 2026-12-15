@@ -1,44 +1,47 @@
 <template>
   <div class="page" v-loading="loading">
-    <section v-if="doctor" class="doctor">
-      <h2>{{ doctor.realName }}</h2>
-      <p>{{ doctor.title }} · {{ doctor.departmentName }}</p>
-      <p class="muted">{{ doctor.specialty }}</p>
-      <p class="fee">挂号费 {{ money(fee) }}</p>
-    </section>
+    <div class="schedule-main">
+      <section v-if="doctor" class="doctor">
+        <h2>{{ doctor.realName }}</h2>
+        <p>{{ doctor.title }} · {{ doctor.departmentName }}</p>
+        <p class="muted">{{ doctor.specialty }}</p>
+        <p class="fee">挂号费 {{ money(fee) }}</p>
+      </section>
 
-    <div class="dates">
-      <button
-        v-for="day in days"
-        :key="day.date"
-        type="button"
-        :class="{ on: day.date === selectedDate }"
-        @click="pickDate(day.date)"
-      >
-        <b>{{ day.mark }}</b>
-        <span>{{ day.week }}</span>
-      </button>
-    </div>
-
-    <p v-if="!groups.length" class="empty-copy">这天没有已发布排班</p>
-    <section v-for="group in groups" :key="group.period" class="period">
-      <h3>{{ group.periodLabel }}</h3>
-      <div class="slots">
+      <div class="dates">
         <button
-          v-for="slot in group.slots"
-          :key="slot.id"
+          v-for="day in days"
+          :key="day.date"
           type="button"
-          :disabled="stateOf(slot) !== 'open'"
-          :class="[stateOf(slot), { on: selectedId === slot.id }]"
-          @click="selectedId = slot.id"
+          :class="{ on: day.date === selectedDate }"
+          @click="pickDate(day.date)"
         >
-          <b>{{ hm(slot.startTime) }}-{{ hm(slot.endTime) }}</b>
-          <span>{{ textOf(slot) }}</span>
+          <b>{{ day.mark }}</b>
+          <span>{{ day.week }}</span>
         </button>
       </div>
-    </section>
+
+      <p v-if="!groups.length" class="empty-copy">这天没有已发布排班</p>
+      <section v-for="group in groups" :key="group.period" class="period">
+        <h3>{{ group.periodLabel }}</h3>
+        <div class="slots">
+          <button
+            v-for="slot in group.slots"
+            :key="slot.id"
+            type="button"
+            :disabled="stateOf(slot) !== 'open'"
+            :class="[stateOf(slot), { on: selectedId === slot.id }]"
+            @click="selectedId = slot.id"
+          >
+            <b>{{ hm(slot.startTime) }}-{{ hm(slot.endTime) }}</b>
+            <span>{{ textOf(slot) }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
 
     <div class="book">
+      <h3 class="book-title">确认预约信息</h3>
       <el-select v-model="visitorId" placeholder="选择就诊人" style="width: 100%">
         <el-option v-for="item in visitors" :key="item.id" :label="visitorLabel(item)" :value="item.id" />
       </el-select>
@@ -206,30 +209,38 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.page { padding-bottom: 168px; }
-.doctor { background: #fff; border-radius: 16px; padding: 14px; border: 1px solid var(--line); }
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) 340px;
+  gap: 20px;
+  align-items: start;
+  padding-bottom: 24px;
+}
+.schedule-main { min-width: 0; }
+.doctor { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); }
 .doctor h2 { font-size: 22px; }
 .fee { margin-top: 6px; color: var(--brand-dark); font-weight: 650; }
-.dates { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0; padding-bottom: 4px; }
+.dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
 .dates button {
-  flex: none;
-  width: 64px;
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 12px;
-  padding: 8px 0;
+  padding: 10px 4px;
+  cursor: pointer;
 }
 .dates button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
 .dates b, .dates span { display: block; }
 .dates span { font-size: 12px; }
+.period { margin-bottom: 14px; }
 .period h3 { font-size: 15px; margin: 8px 0; }
-.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
 .slots button {
   border: 1px solid #cfe3df;
   background: #fff;
   border-radius: 12px;
   padding: 12px 8px;
   min-height: 64px;
+  cursor: pointer;
 }
 .slots b, .slots span { display: block; }
 .slots span { margin-top: 4px; color: var(--brand-dark); font-size: 13px; }
@@ -238,18 +249,43 @@ onMounted(async () => {
   background: #eef1f0;
   color: #9aa8a6;
   border-color: #e4e8e7;
+  cursor: not-allowed;
 }
 .slots button.full span, .slots button.expired span { color: #9aa8a6; }
 .book {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(480px, 100%);
-  bottom: calc(56px + env(safe-area-inset-bottom));
+  position: sticky;
+  top: 84px;
   background: #fff;
-  border-top: 1px solid var(--line);
-  padding: 10px 14px 12px;
-  z-index: 15;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 4px 16px rgba(10, 79, 74, 0.06);
 }
-.gap { margin-top: 8px; width: 100%; }
+.book-title { font-size: 16px; margin-bottom: 12px; }
+.gap { margin-top: 10px; width: 100%; }
+
+@media (max-width: 859px) {
+  .page { display: block; padding-bottom: 188px; }
+  .doctor { padding: 14px; }
+  .dates { display: flex; overflow-x: auto; padding-bottom: 4px; }
+  .dates button { flex: none; width: 64px; padding: 8px 0; }
+  .slots { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .book-title { display: none; }
+  .book {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    top: auto;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: none;
+    padding: 10px 14px 12px;
+    z-index: 15;
+  }
+  .gap { margin-top: 8px; }
+}
 </style>

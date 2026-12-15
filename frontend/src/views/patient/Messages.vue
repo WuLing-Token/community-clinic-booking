@@ -1,5 +1,5 @@
 <template>
-  <div v-loading="loading">
+  <div class="msg-wrap" v-loading="loading">
     <div class="filters">
       <button type="button" :class="{ on: onlyUnread === false }" @click="onlyUnread = false">全部</button>
       <button type="button" :class="{ on: onlyUnread === true }" @click="onlyUnread = true">未读 {{ session.unread || '' }}</button>
@@ -72,10 +72,11 @@ onMounted(load)
 </script>
 
 <style scoped>
-.filters { display: flex; gap: 8px; margin-bottom: 12px; }
-.filters button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; }
+.msg-wrap { max-width: 880px; }
+.filters { display: flex; gap: 8px; margin-bottom: 14px; }
+.filters button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .filters button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
-.msg { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.msg { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
 .msg.unread { border-color: #9dcec8; background: #f4fbfa; }
 .msg header { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .msg p { margin: 8px 0; line-height: 1.5; }

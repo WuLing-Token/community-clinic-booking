@@ -118,7 +118,9 @@ onUnmounted(() => {
 .pay, .result {
   background: #fff;
   border-radius: 18px;
-  padding: 22px 16px;
+  padding: 32px 36px;
+  max-width: 560px;
+  margin: 20px auto;
   border: 1px solid var(--line);
   text-align: center;
 }
@@ -127,9 +129,12 @@ onUnmounted(() => {
 .clock { font-size: 32px; letter-spacing: 0.08em; color: var(--brand-dark); margin: 8px 0; }
 .clock.danger { color: #c45656; }
 ul { list-style: none; padding: 0; margin: 16px 0; text-align: left; color: #35514d; }
-li { padding: 6px 0; border-top: 1px solid var(--line); }
+li { padding: 8px 0; border-top: 1px solid var(--line); }
 .full { width: 100%; }
-.gap { margin-top: 8px; }
+.gap { margin-top: 8px; margin-left: 0 !important; }
 .result h2 { margin-bottom: 8px; }
 .result.warn h2 { color: #b88230; }
+@media (max-width: 859px) {
+  .pay, .result { max-width: none; margin: 0; padding: 22px 16px; }
+}
 </style>
