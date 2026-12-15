@@ -102,4 +102,8 @@ mvn -q test
 
 ## 合入后端之后
 
-后端拉取请求为 [PR #1](https://cursor.com/codebase/hanluts/community-clinic-booking/pull/1)，分支 `cursor/backend-apis-e7cf`。本测试拉取请求的目标仍是 `main`，因此依赖新接口的用例保持禁用，保证在 `main` 上 `mvn -q test` 可以通过。PR #1 合入后，去掉这些 `@Disabled` 再跑，不需要改断言路径。预跑结果见该测试拉取请求的说明。
+后端拉取请求为 [PR #1](https://cursor.com/codebase/hanluts/community-clinic-booking/pull/1)，分支 `cursor/backend-apis-e7cf`。本测试拉取请求的目标仍是 `main`，因此依赖新接口的用例保持禁用，保证在 `main` 上 `mvn -q test` 可以通过。PR #1 合入后，去掉这些 `@Disabled` 再跑。
+
+本地曾把本分支合并到 `cursor/backend-apis-e7cf`（没有推送）并去掉 27 个 `@Disabled`。`mvn -q test` 的结果是 `Tests run: 53, Failures: 0, Errors: 0, Skipped: 0`。这 53 条包含后端分支自带的测试和本骨架的全部用例。改约、80 路并发不超挂、支付超时、爽约限制、提醒、SSE 的 `ping`、当日 `inVisit` 为 null、未读数只算已发送，在该分支上均通过。
+
+预跑先暴露的是用例写法，不是接口缺陷：挂号单响应没有 `slotId`（与契约一致，改为查库核对）；并发线程池小于并发数时，任务会在起跑闩上互等。这两处已改正，在 `main` 上仍保持禁用。

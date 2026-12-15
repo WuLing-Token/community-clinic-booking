@@ -44,7 +44,7 @@ class RescheduleTest extends ClinicTestSupport {
 
         ApiResult moved = post("/api/patient/appointments/" + id + "/reschedule", token, Map.of("slotId", newSlot.getId()));
         assertEquals(0, moved.code(), moved.message());
-        assertEquals(newSlot.getId().longValue(), moved.data().get("slotId").asLong());
+        assertEquals(newSlot.getId(), fixtures.reloadAppointment(id).getSlotId());
         assertEquals("UNPAID", moved.data().get("status").asText());
         assertEquals("08:30:00", moved.data().get("visitTime").asText());
         assertEquals(0, fixtures.reloadSlot(oldSlot.getId()).getBookedCount());
@@ -73,7 +73,7 @@ class RescheduleTest extends ClinicTestSupport {
         assertEquals(400, denied.httpStatus());
         assertEquals(400, denied.code());
         assertEquals("号源已满", denied.message());
-        assertEquals(oldSlot.getId().longValue(), 详情(moverToken, staying).get("slotId").asLong());
+        assertEquals(oldSlot.getId(), fixtures.reloadAppointment(staying).getSlotId());
         assertEquals("UNPAID", 详情(moverToken, staying).get("status").asText());
         assertEquals(1, fixtures.reloadSlot(oldSlot.getId()).getBookedCount());
         assertEquals(1, fixtures.reloadSlot(fullSlot.getId()).getBookedCount());

@@ -172,7 +172,7 @@ class SlotConcurrencyTest {
         }
         SqlCaptureInspector.clear();
 
-        ExecutorService pool = Executors.newFixedThreadPool(32);
+        ExecutorService pool = Executors.newFixedThreadPool(并发数);
         java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(并发数);
         java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
         List<Future<ApiResult>> futures = new ArrayList<>();
