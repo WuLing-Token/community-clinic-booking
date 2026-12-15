@@ -65,7 +65,7 @@ mvn -q test
 
 ## 端到端验收清单
 
-以下在接口合入 `main` 之后手工做，本轮不跑。
+后端主路径已在 `main`（`c65a21f`）上用 `e2e/backend-flow.sh` 跑过。取消退款、改约、停挂限制和浏览器点击不在该脚本里。Docker Compose 这次没有实际启动。
 
 ### 患者：预约 → 支付 → 签到 → 叫号 → 完成
 
@@ -110,4 +110,14 @@ mvn -q test
 | `lockById` 在事务外调用失败 | 已修复。仓库方法已加 `@Transactional` |
 | 401/403 文案和文档不一致 | 已修复。文档与代码统一为「未登录或登录已过期」「没有权限」 |
 
-端到端清单仍不在本轮执行。
+## 2026-12-15 后端与部署验收
+
+环境：仓库根目录按 README「H2 快速启动」执行，后端 `mvn spring-boot:run` 在 8080 启动成功。再从仓库根目录执行 `cd frontend && npm install && npm run dev`，Vite 在 5173 返回 200。演示账号、端口与 README 一致。`/swagger-ui.html` 先 302 到 `/swagger-ui/index.html`，跟随跳转后为 200。
+
+与 README 正文不符的地方：开头和结尾仍写预约、叫号、统计「尚未实现 / 待实现」，当前 `main` 上这些接口已经可用。这不是命令或端口写错，所以没有改 README。
+
+`BASE_URL=http://localhost:8080 ./e2e/backend-flow.sh` 连续跑了两遍，都通过。覆盖：管理员使用张伟的周模板生成并发布当天号源、王小明预约为 `UNPAID`、模拟支付、签到、叫号前 `inVisit` 为 null、叫号后为 `IN_VISIT`、慢病完成且复诊日为今天加 30 天、消息中心里有预约成功、叫号、就诊完成和待发送的慢病复诊、未读数只等于已发送未读条数、统计的就诊量/预约量/占用号源各加 1，使用率和爽约率与口径一致。患者 SSE（`curl -N`，查询参数 `access_token`）在叫号时收到 `ping`、`queue`、`message`。
+
+本机没有 `docker` 命令，没有执行 `docker compose up`。对照 `docker-compose.yml`：前端 `5173:80`、后端 `8080:8080`、MySQL `3306` 与库 `clinic`、账号 `root` / `root123` 和 README 一致；后端环境变量为 `SPRING_PROFILES_ACTIVE=mysql` 以及对应的数据源账号；MySQL 有 `mysqladmin ping` 健康检查，后端 `depends_on` 等待它健康。Compose 没有挂载 SQL 初始化脚本，表和种子由 `application-mysql.yml` 的 `schema.sql` / `data.sql` 在后端启动时导入。后端容器没有健康检查，前端只等后端容器启动，不等接口可访问。后端和 MySQL 设置了 `TZ=Asia/Shanghai`。
+
+新问题：不设置 `TZ` 时，按 README 启动 H2，种子里的 `08:00:00`–`11:30:00` 被读成 `00:00:00`–`03:30:00`。复现见拉取请求说明。通过接口新建的周模板时间可以原样读回，问题出在 SQL 种子时间的读取。Docker 配置了上海时区，这次没有实际跑容器，所以不能确认容器里是否还会错。
