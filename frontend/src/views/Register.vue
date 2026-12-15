@@ -24,9 +24,11 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import http, { saveSession } from '../api/http'
+import http from '../api/http'
+import { useSessionStore } from '../stores/session'
 
 const router = useRouter()
+const session = useSessionStore()
 const loading = ref(false)
 const form = reactive({ username: '', password: '', realName: '', phone: '', sex: '男', age: 30 })
 
@@ -34,7 +36,7 @@ async function submit() {
   loading.value = true
   try {
     const res = await http.post('/auth/register', form)
-    saveSession(res.data)
+    session.setSession(res.data)
     router.push('/patient/home')
   } finally {
     loading.value = false

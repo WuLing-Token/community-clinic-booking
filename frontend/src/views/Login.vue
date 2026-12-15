@@ -22,17 +22,23 @@
         <el-button text @click="fill('admin', 'admin123')">管理员</el-button>
       </div>
       <router-link to="/register">没有账号？注册患者</router-link>
+      <p v-if="mockMode" class="hint">当前是演示数据，可离线走完挂号、叫号和管理流程。</p>
     </section>
   </div>
 </template>
 
 <script setup>
 import { reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
-import http, { saveSession } from '../api/http'
+import http from '../api/http'
+import { USE_MOCK } from '../api/config'
+import { ROLE_HOME, useSessionStore } from '../stores/session'
 
 const router = useRouter()
+const session = useSessionStore()
 const loading = ref(false)
+const mockMode = USE_MOCK
 const form = reactive({ username: 'patient_wang', password: 'patient123' })
 
 function fill(username, password) {
@@ -41,12 +47,17 @@ function fill(username, password) {
 }
 
 async function submit() {
+  if (!form.username || !form.password) {
+    ElMessage.warning('请输入用户名和密码')
+    return
+  }
   loading.value = true
   try {
     const res = await http.post('/auth/login', form)
-    saveSession(res.data)
-    const home = { PATIENT: '/patient/home', DOCTOR: '/doctor/queue', ADMIN: '/admin/dashboard' }
-    router.push(home[res.data.role] || '/')
+    session.setSession(res.data)
+    router.push(ROLE_HOME[res.data.role] || '/')
+  } catch {
+    // 拦截器已经提示
   } finally {
     loading.value = false
   }
@@ -61,6 +72,7 @@ async function submit() {
 .panel { display: flex; flex-direction: column; justify-content: center; padding: 48px; background: #fff; }
 .full { width: 100%; }
 .quick { margin: 8px 0 16px; }
+.hint { margin-top: 16px; color: #5c6f6c; font-size: 13px; }
 @media (max-width: 800px) {
   .login { grid-template-columns: 1fr; }
   .brand { padding: 32px; }
