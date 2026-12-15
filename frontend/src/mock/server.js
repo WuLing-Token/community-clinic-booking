@@ -2209,5 +2209,5 @@ export function handleMock(config) {
     return result
   }
   save(db)
-  return fail(404, '接口未实现')
+  return fail(404, '接口不存在')
 }

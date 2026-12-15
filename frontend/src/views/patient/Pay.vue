@@ -44,9 +44,12 @@ const order = ref(null)
 const clock = ref('--:--')
 let timer = 0
 let poll = 0
+let loadTicket = 0
 
 async function load() {
+  const ticket = ++loadTicket
   const res = await http.get(`/patient/appointments/${route.params.id}`)
+  if (ticket !== loadTicket) return
   order.value = res.data
   tick()
 }
@@ -60,6 +63,7 @@ function tick() {
 
 async function pay() {
   acting.value = true
+  loadTicket += 1
   try {
     const res = await http.post(`/patient/appointments/${route.params.id}/pay`)
     order.value = res.data
@@ -78,6 +82,7 @@ async function cancel() {
     return
   }
   acting.value = true
+  loadTicket += 1
   try {
     const res = await http.post(`/patient/appointments/${route.params.id}/cancel`, { reason: '放弃支付' })
     order.value = res.data
