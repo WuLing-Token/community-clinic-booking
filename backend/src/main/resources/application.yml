@@ -1,0 +1,49 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  profiles:
+    active: h2
+  application:
+    name: clinic-appointment
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Shanghai
+  datasource:
+    hikari:
+      maximum-pool-size: 32
+
+clinic:
+  jwt:
+    secret: "clinic-appointment-demo-secret-key-32bytes-min"
+    expire-hours: 72
+  booking:
+    hold-minutes: 10
+    max-per-day: 3
+    noshow-limit: 3
+    noshow-window-days: 90
+    noshow-grace-minutes: 30
+  reminder:
+    day-before-hours: 24
+    hour-before-hours: 2
+    scan-ms: 30000
+  follow-up:
+    default-days: 30
+
+logging:
+  level:
+    com.clinic.appointment: info
