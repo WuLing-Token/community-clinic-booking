@@ -2,7 +2,7 @@
 
 社区门诊的轻量挂号系统：周模板排班、分时段号源、模拟支付、候诊叫号和慢病复诊提醒。
 
-当前 `main` 是共享骨架，供后端、前端、测试并行开发。已经能编译、能启动、能登录。预约、叫号、统计等业务接口见 [docs/api.md](docs/api.md)，尚未实现。
+后端已按 [docs/api.md](docs/api.md) 实现登录、号源目录、周模板排班、预约和模拟支付、签到叫号、慢病复诊提醒、消息中心和管理端统计。前端目前仍是登录和三个角色的布局壳子。
 
 ## 技术栈
 
@@ -39,6 +39,14 @@ npm run dev
 
 浏览器打开 <http://localhost:5173> 。后端在 <http://localhost:8080> 。
 
+后端启动后，可在仓库根目录跑接口验收，默认请求 <http://localhost:8080>：
+
+```bash
+./e2e/backend-flow.sh
+```
+
+换地址时加上 `BASE_URL`，例如 `BASE_URL=http://localhost:8080 ./e2e/backend-flow.sh`。
+
 ## Docker
 
 需要 Docker Compose。
@@ -61,4 +69,4 @@ docker compose up --build
 
 其它医生账号 `doctor_li`、`doctor_wang`、`doctor_chen`、`doctor_zhao`、`doctor_zhou`、`doctor_sun`，密码都是 `doctor123`。患者 `patient_li` / `patient123`。
 
-种子数据里有科室、医生、就诊人、周模板和分诊规则。具体日期的号源要用管理端的「按周模板批量生成」（接口见契约，待实现）。
+种子数据里有科室、医生、就诊人、周模板和分诊规则。具体日期的号源没有写死，要由管理员按周模板批量生成并发布（`POST /api/admin/schedules/generate`），患者才能在号源目录里挂号。
