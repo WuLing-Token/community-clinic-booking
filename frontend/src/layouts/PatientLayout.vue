@@ -1,38 +1,110 @@
 <template>
-  <div class="shell">
-    <header>
-      <strong>社区门诊</strong>
-      <nav>
-        <router-link to="/patient/home">首页</router-link>
-        <router-link to="/patient/triage">分诊</router-link>
-        <router-link to="/patient/departments">科室</router-link>
-        <router-link to="/patient/appointments">挂号</router-link>
-        <router-link to="/patient/visitors">就诊人</router-link>
-        <router-link to="/patient/messages">消息</router-link>
+  <div class="patient-app">
+    <div class="frame">
+      <header>
+        <strong>社区门诊</strong>
+        <span>{{ title }}</span>
+        <button type="button" @click="logout">退出</button>
+      </header>
+      <main>
+        <router-view />
+      </main>
+      <nav class="tabbar">
+        <router-link to="/patient/home">
+          <el-icon><House /></el-icon>
+          <span>首页</span>
+        </router-link>
+        <router-link to="/patient/departments">
+          <el-icon><FirstAidKit /></el-icon>
+          <span>挂号</span>
+        </router-link>
+        <router-link to="/patient/appointments">
+          <el-icon><Tickets /></el-icon>
+          <span>预约</span>
+        </router-link>
+        <router-link to="/patient/messages">
+          <el-badge :value="session.unread" :hidden="!session.unread" :max="99">
+            <el-icon><Bell /></el-icon>
+          </el-badge>
+          <span>消息</span>
+        </router-link>
+        <router-link to="/patient/visitors">
+          <el-icon><User /></el-icon>
+          <span>就诊人</span>
+        </router-link>
       </nav>
-      <el-button text @click="logout">退出</el-button>
-    </header>
-    <main>
-      <router-view />
-    </main>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
-import { clearSession } from '../api/http'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Bell, FirstAidKit, House, Tickets, User } from '@element-plus/icons-vue'
+import { useSessionStore } from '../stores/session'
+import { useRealtime } from '../composables/useRealtime'
 
+const route = useRoute()
 const router = useRouter()
+const session = useSessionStore()
+const title = computed(() => route.meta.title || '社区门诊')
+
+useRealtime()
+
 function logout() {
-  clearSession()
+  session.logout()
   router.push('/login')
 }
 </script>
 
 <style scoped>
-.shell { min-height: 100vh; }
-header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e4eeec; }
-nav { display: flex; gap: 14px; flex: 1; flex-wrap: wrap; }
-nav a.router-link-active { color: #0e7c74; font-weight: 600; }
-main { padding: 20px; max-width: 1080px; margin: 0 auto; }
+.patient-app { min-height: 100vh; background: #d5e4e0; }
+.frame {
+  width: min(480px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(14, 124, 116, 0.08);
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+header strong { color: var(--brand-dark); }
+header span { text-align: center; font-weight: 650; }
+header button { border: 0; background: transparent; color: var(--muted); }
+main { padding: 14px 14px 92px; }
+.tabbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, 100%);
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 20;
+}
+.tabbar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.tabbar a.router-link-active { color: var(--brand); font-weight: 650; }
+.tabbar .el-icon { font-size: 18px; }
 </style>
