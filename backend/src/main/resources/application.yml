@@ -12,7 +12,7 @@ spring:
   application:
     name: clinic-appointment
   jackson:
-    time-zone: Asia/Shanghai
+    time-zone: ${clinic.timezone:Asia/Shanghai}
     serialization:
       write-dates-as-timestamps: false
   jpa:
@@ -22,12 +22,15 @@ spring:
     properties:
       hibernate:
         jdbc:
-          time_zone: Asia/Shanghai
+          # 与 JVM 默认时区保持同一个值，避免 TIME 读写相差一个偏移
+          time_zone: ${clinic.timezone:Asia/Shanghai}
   datasource:
     hikari:
       maximum-pool-size: 32
 
 clinic:
+  # 业务时区。可用环境变量 CLINIC_TIMEZONE 或系统属性 clinic.timezone 覆盖。
+  timezone: ${CLINIC_TIMEZONE:Asia/Shanghai}
   jwt:
     secret: "clinic-appointment-demo-secret-key-32bytes-min"
     expire-hours: 72

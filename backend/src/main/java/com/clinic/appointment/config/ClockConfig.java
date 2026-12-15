@@ -7,16 +7,18 @@ import org.springframework.context.annotation.Configuration;
 
 import jakarta.annotation.PostConstruct;
 import java.time.Clock;
+import java.time.ZoneId;
 
 /**
- * 全站唯一时钟。默认系统时区，测试可以声明自己的 {@link Clock} Bean 覆盖它。
+ * 全站唯一时钟，时区与 {@code clinic.timezone} 一致，不随宿主机 TZ 变化。
+ * 测试可以声明自己的 {@link Clock} Bean 覆盖它。
  */
 @Configuration
 public class ClockConfig {
 
     @Bean
-    public Clock clock() {
-        return Clock.systemDefaultZone();
+    public Clock clock(ClinicProperties properties) {
+        return Clock.system(ZoneId.of(properties.timezone()));
     }
 
     @Bean
