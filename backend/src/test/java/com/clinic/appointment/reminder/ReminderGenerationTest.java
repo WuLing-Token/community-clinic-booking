@@ -13,7 +13,6 @@ import com.clinic.appointment.support.ClinicFixtures.PatientAccount;
 import com.clinic.appointment.support.ClinicFixtures.SlotBundle;
 import com.clinic.appointment.support.ClinicTestSupport;
 import com.fasterxml.jackson.databind.JsonNode;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ReminderGenerationTest extends ClinicTestSupport {
 
     @Test
-    @Disabled("等待后端实现：支付成功写 BOOKED，并在就诊前生成 DAY_BEFORE、HOUR_BEFORE；取消时把未发送提醒改为 CANCELLED")
     @DisplayName("预约成功和取消写入消息中心，并生成就诊前一天、前两小时提醒")
     void 预约成功和取消写入消息中心() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("msg"));
@@ -69,7 +67,6 @@ class ReminderGenerationTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：定时任务 generateReminders() 把 planTime 已到的 PENDING 改为 SENT，未到期的保持 PENDING")
     @DisplayName("到期的就诊前提醒被发送，未到期的仍待发送")
     void 到期提醒被发送() throws Exception {
         PatientAccount patient = fixtures.newPatient(ClinicFixtures.uid("due"), "到点", false);
@@ -90,7 +87,6 @@ class ReminderGenerationTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：叫号写入 QUEUE_CALL，下一位写入 QUEUE_SOON")
     @DisplayName("叫号和即将轮到写入消息中心")
     void 叫号和即将轮到写入消息中心() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("q"));
@@ -118,7 +114,6 @@ class ReminderGenerationTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：GET /api/patient/messages/unread-count 只统计已发送且未读的消息")
     @DisplayName("未读数只计算已发送且未读的消息")
     void 未读数只算已发送消息() throws Exception {
         PatientAccount patient = fixtures.newPatient(ClinicFixtures.uid("ur"), "未读", false);
@@ -132,7 +127,6 @@ class ReminderGenerationTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：慢病患者完成就诊且未传复诊日时，按 clinic.follow-up.default-days 生成 FOLLOW_UP 待发送消息")
     @DisplayName("慢病患者生成复诊提醒")
     void 慢病患者生成复诊提醒() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("chr"));

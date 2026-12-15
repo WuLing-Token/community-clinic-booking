@@ -11,7 +11,6 @@ import com.clinic.appointment.support.ClinicFixtures.DoctorAccount;
 import com.clinic.appointment.support.ClinicFixtures.PatientAccount;
 import com.clinic.appointment.support.ClinicFixtures.SlotBundle;
 import com.clinic.appointment.support.ClinicTestSupport;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class VisitStatusApiTest extends ClinicTestSupport {
 
     @Test
-    @Disabled("等待后端实现：待支付→已预约→候诊中→就诊中→已完成，以及已预约后的取消和爽约")
     @DisplayName("合法流转走到就诊完成，已预约可以取消或标记爽约")
     void 合法流转走到就诊完成并覆盖取消和爽约() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("flow"));
@@ -82,7 +80,6 @@ class VisitStatusApiTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：医生完成接口拒绝「待支付 → 已完成」，错误码 400")
     @DisplayName("待支付不能直接完成")
     void 待支付不能直接完成() throws Exception {
         现场 scene = 现场(VisitStatus.UNPAID, PayStatus.UNPAID);
@@ -95,7 +92,6 @@ class VisitStatusApiTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：签到接口拒绝「已完成 → 候诊中」，错误码 400")
     @DisplayName("已完成不能再签到")
     void 已完成不能再签到() throws Exception {
         现场 scene = 现场(VisitStatus.COMPLETED, PayStatus.PAID);
@@ -106,7 +102,6 @@ class VisitStatusApiTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：GET /api/doctor/today 在无人就诊时 inVisit 为 null")
     @DisplayName("当日无人就诊时 inVisit 为 null")
     void 当日无人就诊时inVisit为null() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("empty"));
@@ -119,7 +114,6 @@ class VisitStatusApiTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：支付接口拒绝「已取消 → 已预约」，错误码 400")
     @DisplayName("已取消不能再支付")
     void 已取消不能再支付() throws Exception {
         现场 scene = 现场(VisitStatus.CANCELLED, PayStatus.CLOSED);

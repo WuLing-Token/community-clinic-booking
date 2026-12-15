@@ -12,7 +12,6 @@ import com.clinic.appointment.support.ClinicFixtures.PatientAccount;
 import com.clinic.appointment.support.ClinicFixtures.SlotBundle;
 import com.clinic.appointment.support.ClinicTestSupport;
 import com.fasterxml.jackson.databind.JsonNode;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +39,6 @@ class WeeklyScheduleTest extends ClinicTestSupport {
     private static final LocalDate 周日 = 周一.plusDays(6);
 
     @Test
-    @Disabled("等待后端实现：POST /api/admin/schedules/generate 按周模板切号源")
     @DisplayName("按周模板批量生成：数量、日期与星期对应、容量和时段正确")
     void 按周模板批量生成数量日期和容量正确() throws Exception {
         assertEquals(DayOfWeek.MONDAY, 周一.getDayOfWeek());
@@ -74,7 +72,6 @@ class WeeklyScheduleTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：同一医生、日期、上下午已存在时再次生成应跳过")
     @DisplayName("重复生成排班幂等，不产生重复号源")
     void 重复生成排班幂等() throws Exception {
         DoctorAccount doctor = 准备医生();
@@ -90,7 +87,6 @@ class WeeklyScheduleTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：排班发布后患者可见，撤销发布后患者不可见，医生仍能看到未发布排班")
     @DisplayName("发布后患者可见，撤销发布后患者不可见")
     void 发布与撤销发布决定患者是否可见() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("pub"));
@@ -124,7 +120,6 @@ class WeeklyScheduleTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：排班上仍有待支付、已预约、候诊中或就诊中的号时不能撤销发布")
     @DisplayName("有未完成挂号时不能撤销发布，患者仍能看到该排班")
     void 有未完成挂号时不能撤销发布() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("hold"));

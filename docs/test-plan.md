@@ -15,13 +15,13 @@ cd backend
 mvn -q test
 ```
 
-`main` 上业务接口尚未合入时，未实现的用例带 `@Disabled("等待后端实现：...")`，命令应通过。后端分支合入后，去掉对应注解再跑。定时任务直接调用 `releaseExpiredUnpaid()`、`markNoShows()`、`generateReminders()`，不睡眠等待调度。
+业务用例已全部启用。定时任务直接调用 `releaseExpiredUnpaid()`、`markNoShows()`、`generateReminders()`，不睡眠等待调度。未知路径的 404 由后端的 `MissingApiTest` 覆盖，这里不重复写。
 
-在当前 `main` 上的一次结果：`Tests run: 39, Failures: 0, Skipped: 27`，通过 12。跳过的 27 条都在等后端接口或定时任务入口。
+本分支已变基到包含 PR #1 的 `main`（`1fbccc4`）。全部用例启用，没有 `@Disabled`。变基后 `mvn -q test`：`Tests run: 55, Failures: 0, Errors: 0, Skipped: 0`。
 
 ## 用例和需求
 
-| 用例 | 需求 | main 上 |
+| 用例 | 需求 | 状态 |
 | --- | --- | --- |
 | 应用上下文在 H2 下能够启动 | 骨架能启动 | 启用 |
 | 演示账号登录拿到 JWT（admin / doctor_zhang / patient_wang） | 登录返回 token、角色 | 启用 |
@@ -33,33 +33,33 @@ mvn -q test
 | 乐观锁冲突映射为「号源繁忙，请重试」 | 全局异常处理 | 启用 |
 | 号源行锁查询会带上 FOR UPDATE | `ClinicSlotRepository.lockById` | 启用 |
 | 号源版本冲突时后写失败 | `clinic_slot.version` | 启用 |
-| 行锁路径：80 个并发预约，成功数等于容量，剩余为 0 | 号源不超挂 | 禁用 |
-| 乐观锁路径：并发预约不超挂且 version 推进 | 乐观锁兜底 | 禁用 |
-| 同一就诊人同一时段不能重复挂号 | 重复占用 | 禁用 |
-| 取消预约后号源回补 | 取消归还号源 | 禁用 |
-| 改约后旧号源回补、新号源扣减 | `POST /api/patient/appointments/{id}/reschedule` | 禁用 |
-| 号源已满时改约失败，旧号不丢 | 改约失败不释放原号 | 禁用 |
-| 按周模板批量生成数量、日期、容量 | 星期 × 上下午 × 时段 × 容量 | 禁用 |
-| 重复生成排班幂等 | 已存在的医生+日期+上下午跳过 | 禁用 |
-| 发布后患者可见，撤销后不可见 | 只有 `PUBLISHED` 对患者可见 | 禁用 |
-| 有未完成挂号时不能撤销发布 | 停挂限制 | 禁用 |
-| 超时未支付释放号源 | `releaseExpiredUnpaid()`，默认 10 分钟 | 禁用 |
-| 已支付订单不受超时任务影响 | 只处理 `UNPAID` | 禁用 |
-| 模拟支付成功后变为已预约 | 预约后先是 `UNPAID` 且已占号，再调支付 | 禁用 |
-| 取消已支付预约会退款并回补号源 | `REFUNDED` | 禁用 |
-| 合法流转走到就诊完成，并覆盖取消和爽约 | 待支付→已预约→候诊中→就诊中→已完成 | 禁用 |
-| 当日无人就诊时 inVisit 为 null | 医生当日列表 | 禁用 |
-| 待支付不能直接完成 | 非法流转的接口错误码 | 禁用 |
-| 已完成不能再签到 | 同上 | 禁用 |
-| 已取消不能再支付 | 同上 | 禁用 |
-| 超时未签到自动标记爽约 | `markNoShows()`，宽限默认 30 分钟，不归还号源 | 禁用 |
-| 爽约达到 N 次后拒绝预约 | `noshow-limit`、`noshow-window-days` | 禁用 |
-| 预约成功和取消写入消息中心 | `BOOKED`、`DAY_BEFORE`、`HOUR_BEFORE`，取消时未发送提醒作废 | 禁用 |
-| 到期提醒被发送 | `generateReminders()` | 禁用 |
-| 叫号和即将轮到写入消息中心 | `QUEUE_CALL`、`QUEUE_SOON` | 禁用 |
-| 未读数只算已发送消息 | `GET /api/patient/messages/unread-count` | 禁用 |
-| 慢病患者生成复诊提醒 | 未传复诊日时默认 30 天，`FOLLOW_UP` 待发送 | 禁用 |
-| 无 token 或错误 token 不能订阅，正确 token 能收到 ping | `/api/patient/stream?access_token=`、`/api/doctor/stream?access_token=` | 禁用 |
+| 行锁路径：80 个并发预约，成功数等于容量，剩余为 0 | 号源不超挂 | 启用 |
+| 乐观锁路径：并发预约不超挂且 version 推进 | 乐观锁兜底 | 启用 |
+| 同一就诊人同一时段不能重复挂号 | 重复占用 | 启用 |
+| 取消预约后号源回补 | 取消归还号源 | 启用 |
+| 改约后旧号源回补、新号源扣减 | `POST /api/patient/appointments/{id}/reschedule` | 启用 |
+| 号源已满时改约失败，旧号不丢 | 改约失败不释放原号 | 启用 |
+| 按周模板批量生成数量、日期、容量 | 星期 × 上下午 × 时段 × 容量 | 启用 |
+| 重复生成排班幂等 | 已存在的医生+日期+上下午跳过 | 启用 |
+| 发布后患者可见，撤销后不可见 | 只有 `PUBLISHED` 对患者可见 | 启用 |
+| 有未完成挂号时不能撤销发布 | 停挂限制 | 启用 |
+| 超时未支付释放号源 | `releaseExpiredUnpaid()`，默认 10 分钟 | 启用 |
+| 已支付订单不受超时任务影响 | 只处理 `UNPAID` | 启用 |
+| 模拟支付成功后变为已预约 | 预约后先是 `UNPAID` 且已占号，再调支付 | 启用 |
+| 取消已支付预约会退款并回补号源 | `REFUNDED` | 启用 |
+| 合法流转走到就诊完成，并覆盖取消和爽约 | 待支付→已预约→候诊中→就诊中→已完成 | 启用 |
+| 当日无人就诊时 inVisit 为 null | 医生当日列表 | 启用 |
+| 待支付不能直接完成 | 非法流转的接口错误码 | 启用 |
+| 已完成不能再签到 | 同上 | 启用 |
+| 已取消不能再支付 | 同上 | 启用 |
+| 超时未签到自动标记爽约 | `markNoShows()`，宽限默认 30 分钟，不归还号源 | 启用 |
+| 爽约达到 N 次后拒绝预约 | `noshow-limit`、`noshow-window-days` | 启用 |
+| 预约成功和取消写入消息中心 | `BOOKED`、`DAY_BEFORE`、`HOUR_BEFORE`，取消时未发送提醒作废 | 启用 |
+| 到期提醒被发送 | `generateReminders()` | 启用 |
+| 叫号和即将轮到写入消息中心 | `QUEUE_CALL`、`QUEUE_SOON` | 启用 |
+| 未读数只算已发送消息 | `GET /api/patient/messages/unread-count` | 启用 |
+| 慢病患者生成复诊提醒 | 未传复诊日时默认 30 天，`FOLLOW_UP` 待发送 | 启用 |
+| 无 token 或错误 token 不能订阅，正确 token 能收到 ping | `/api/patient/stream?access_token=`、`/api/doctor/stream?access_token=` | 启用 |
 
 演示账号登录是一个参数化用例，Surefire 计为 3 条。因此启用条数比上表里的「启用」行多 2。
 
@@ -100,10 +100,14 @@ mvn -q test
 2. `cd frontend && npm install && npm run dev`，浏览器打开 <http://localhost:5173>。开发环境 `/api` 由 Vite 代理到 `8080`。
 3. README 中的演示账号、端口和「具体日期的号源要按周模板生成」与上面的步骤一致。
 
-## 合入后端之后
+## 先前问题的状态
 
-后端拉取请求为 [PR #1](https://cursor.com/codebase/hanluts/community-clinic-booking/pull/1)，分支 `cursor/backend-apis-e7cf`。本测试拉取请求的目标仍是 `main`，因此依赖新接口的用例保持禁用，保证在 `main` 上 `mvn -q test` 可以通过。PR #1 合入后，去掉这些 `@Disabled` 再跑。
+这三处已随 [PR #1](https://cursor.com/codebase/hanluts/community-clinic-booking/pull/1) 合入 `main`（`1fbccc4`）。
 
-本地曾把本分支合并到 `cursor/backend-apis-e7cf`（没有推送）并去掉 27 个 `@Disabled`。`mvn -q test` 的结果是 `Tests run: 53, Failures: 0, Errors: 0, Skipped: 0`。这 53 条包含后端分支自带的测试和本骨架的全部用例。改约、80 路并发不超挂、支付超时、爽约限制、提醒、SSE 的 `ping`、当日 `inVisit` 为 null、未读数只算已发送，在该分支上均通过。
+| 问题 | 状态 |
+| --- | --- |
+| 不存在的接口被收成 500「系统繁忙」 | 已修复。现在返回 404「接口不存在」，由后端 `MissingApiTest` 覆盖 |
+| `lockById` 在事务外调用失败 | 已修复。仓库方法已加 `@Transactional` |
+| 401/403 文案和文档不一致 | 已修复。文档与代码统一为「未登录或登录已过期」「没有权限」 |
 
-预跑先暴露的是用例写法，不是接口缺陷：挂号单响应没有 `slotId`（与契约一致，改为查库核对）；并发线程池小于并发数时，任务会在起跑闩上互等。这两处已改正，在 `main` 上仍保持禁用。
+端到端清单仍不在本轮执行。

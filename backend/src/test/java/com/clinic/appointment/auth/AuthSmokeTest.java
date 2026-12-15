@@ -16,7 +16,6 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,6 +71,7 @@ class AuthSmokeTest extends ClinicTestSupport {
         ApiResult anonymous = get("/api/auth/me", null);
         assertEquals(401, anonymous.httpStatus());
         assertEquals(401, anonymous.code());
+        assertEquals("未登录或登录已过期", anonymous.message());
     }
 
     @Test
@@ -80,21 +80,27 @@ class AuthSmokeTest extends ClinicTestSupport {
         ApiResult anonymous = get("/api/catalog/departments", null);
         assertEquals(401, anonymous.httpStatus());
         assertEquals(401, anonymous.code());
+        assertEquals("未登录或登录已过期", anonymous.message());
 
         String patient = login("patient_wang", "patient123");
         String doctor = login("doctor_zhang", "doctor123");
         String admin = login("admin", "admin123");
 
-        assertEquals(403, get("/api/admin/departments", patient).httpStatus());
-        assertEquals(403, get("/api/doctor/today", patient).httpStatus());
-        assertEquals(403, get("/api/patient/visitors", doctor).httpStatus());
-        assertEquals(403, get("/api/admin/stats", doctor).httpStatus());
-        assertEquals(403, get("/api/patient/visitors", admin).httpStatus());
+        断言没有权限(get("/api/admin/departments", patient));
+        断言没有权限(get("/api/doctor/today", patient));
+        断言没有权限(get("/api/patient/visitors", doctor));
+        断言没有权限(get("/api/admin/stats", doctor));
+        断言没有权限(get("/api/patient/visitors", admin));
 
-        // 目录只要登录即可。未实现时不要在这里卡死状态码：当前骨架会把 404 收成 500，接口落地后应为 200。
-        int catalog = get("/api/catalog/departments", patient).httpStatus();
-        assertNotEquals(401, catalog, "登录后访问目录不应再是未登录");
-        assertNotEquals(403, catalog, "患者登录后应能访问号源目录");
+        ApiResult catalog = get("/api/catalog/departments", patient);
+        assertEquals(200, catalog.httpStatus());
+        assertEquals(0, catalog.code(), catalog.message());
+    }
+
+    private static void 断言没有权限(ApiResult result) {
+        assertEquals(403, result.httpStatus());
+        assertEquals(403, result.code());
+        assertEquals("没有权限", result.message());
     }
 
     static Stream<Arguments> 演示账号() {

@@ -7,7 +7,6 @@ import com.clinic.appointment.support.ClinicFixtures;
 import com.clinic.appointment.support.ClinicFixtures.DoctorAccount;
 import com.clinic.appointment.support.ClinicFixtures.PatientAccount;
 import com.clinic.appointment.support.ClinicTestSupport;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +27,6 @@ class RescheduleTest extends ClinicTestSupport {
     private static final LocalDate 出诊日 = LocalDate.of(2027, 1, 12);
 
     @Test
-    @Disabled("等待后端实现：POST /api/patient/appointments/{id}/reschedule 释放旧号源并占用新号源")
     @DisplayName("改约后旧号源回补、新号源扣减")
     void 改约后旧号源回补新号源扣减() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("mv"));
@@ -53,7 +51,6 @@ class RescheduleTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：目标号源已满时改约失败，原号源和原挂号单保持不变")
     @DisplayName("号源已满时改约失败，旧号不丢")
     void 号源已满时改约失败且旧号不丢() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("full"));

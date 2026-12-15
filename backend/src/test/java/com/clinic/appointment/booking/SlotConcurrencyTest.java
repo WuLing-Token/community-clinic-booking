@@ -11,7 +11,6 @@ import com.clinic.appointment.support.SqlCaptureInspector;
 import com.clinic.appointment.support.TestClockConfiguration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -77,7 +76,6 @@ class SlotConcurrencyTest {
 
     @Test
     @Timeout(value = 3, unit = TimeUnit.MINUTES)
-    @Disabled("等待后端实现：预约接口用 SELECT ... FOR UPDATE 锁 clinic_slot，成功数等于容量且剩余为 0")
     @DisplayName("行锁路径：并发预约成功数恰好等于容量，剩余号源为 0 且不为负")
     void 行锁路径并发预约不超挂() throws Exception {
         结果 结果 = 并发预约(5);
@@ -91,7 +89,6 @@ class SlotConcurrencyTest {
 
     @Test
     @Timeout(value = 3, unit = TimeUnit.MINUTES)
-    @Disabled("等待后端实现：预约扣减同时使用 version 乐观锁，冲突返回「号源繁忙，请重试」且不超挂")
     @DisplayName("乐观锁路径：并发预约成功数等于容量，version 随扣减推进，剩余不为负")
     void 乐观锁路径并发预约不超挂() throws Exception {
         结果 结果 = 并发预约(5);
@@ -107,7 +104,6 @@ class SlotConcurrencyTest {
     }
 
     @Test
-    @Disabled("等待后端实现：同一就诊人不能重复占用同一号源")
     @DisplayName("同一就诊人同一时段不能重复挂号")
     void 同一就诊人同一时段不能重复挂号() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("dup"));
@@ -133,7 +129,6 @@ class SlotConcurrencyTest {
     }
 
     @Test
-    @Disabled("等待后端实现：取消预约后把 bookedCount 还回去，后来的患者可以再挂")
     @DisplayName("取消预约后号源回补")
     void 取消预约后号源回补() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("bak"));

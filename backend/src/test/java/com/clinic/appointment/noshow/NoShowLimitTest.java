@@ -11,7 +11,6 @@ import com.clinic.appointment.support.ClinicFixtures.DoctorAccount;
 import com.clinic.appointment.support.ClinicFixtures.PatientAccount;
 import com.clinic.appointment.support.ClinicFixtures.SlotBundle;
 import com.clinic.appointment.support.ClinicTestSupport;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NoShowLimitTest extends ClinicTestSupport {
 
     @Test
-    @Disabled("等待后端实现：定时任务 markNoShows() 把超过宽限仍未签到的 BOOKED 标为爽约，不归还号源")
     @DisplayName("时段结束并过宽限后未签到自动标记爽约，宽限内和已签到的不动")
     void 超时未签到自动标记爽约() {
         int grace = fixtures.properties().booking().noshowGraceMinutes();
@@ -69,7 +67,6 @@ class NoShowLimitTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：窗口内爽约达到 clinic.booking.noshow-limit 次后拒绝新预约")
     @DisplayName("周期内爽约达到 N 次后预约被拒，未达上限和窗口外的记录不拦截")
     void 爽约达到上限后拒绝预约() throws Exception {
         int limit = fixtures.properties().booking().noshowLimit();

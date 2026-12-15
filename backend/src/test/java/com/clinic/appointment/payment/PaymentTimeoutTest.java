@@ -12,7 +12,6 @@ import com.clinic.appointment.support.ClinicFixtures.DoctorAccount;
 import com.clinic.appointment.support.ClinicFixtures.PatientAccount;
 import com.clinic.appointment.support.ClinicFixtures.SlotBundle;
 import com.clinic.appointment.support.ClinicTestSupport;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PaymentTimeoutTest extends ClinicTestSupport {
 
     @Test
-    @Disabled("等待后端实现：定时任务 releaseExpiredUnpaid() 取消超时未支付订单、关闭支付单、回补号源并写 PAY_TIMEOUT")
     @DisplayName("超时未支付订单被取消且号源回补，未到点的待支付不受影响")
     void 超时未支付释放号源() {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("pay"));
@@ -67,7 +65,6 @@ class PaymentTimeoutTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：releaseExpiredUnpaid() 只处理 UNPAID，已支付订单保持已预约且号源不回补")
     @DisplayName("已支付订单不受超时任务影响")
     void 已支付订单不受超时任务影响() {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("paid"));
@@ -92,7 +89,6 @@ class PaymentTimeoutTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：POST /api/patient/appointments/{id}/pay 把待支付改为已预约")
     @DisplayName("模拟支付成功后状态变为已预约，重复支付不另开一单")
     void 模拟支付成功后变为已预约() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("sim"));
@@ -124,7 +120,6 @@ class PaymentTimeoutTest extends ClinicTestSupport {
     }
 
     @Test
-    @Disabled("等待后端实现：取消已支付预约时支付单改为 REFUNDED，并回补号源")
     @DisplayName("取消已支付预约会退款并回补号源")
     void 取消已支付预约会退款() throws Exception {
         DoctorAccount doctor = fixtures.newDoctor(ClinicFixtures.uid("rf"));
