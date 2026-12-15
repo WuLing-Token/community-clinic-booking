@@ -35,4 +35,4 @@ npm test
 
 演示账号：`admin/admin123`、`doctor_zhang/doctor123`、`patient_wang/patient123`。
 
-当前最后一条「统计看板」会失败：爽约率（按医生）读了接口里不存在的 `noShowRate`，柱子全是 0。这是前端缺陷，脚本故意不断言成通过。详情见 `docs/test-plan.md`。
+现已修复 `Dashboard.vue` 中的医生爽约率计算逻辑，当前全部 8 条浏览器端到端验收测试均已通过（`8 passed`）。

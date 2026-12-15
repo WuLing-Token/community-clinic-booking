@@ -2,7 +2,7 @@
 
 社区门诊的轻量挂号系统：周模板排班、分时段号源、模拟支付、候诊叫号和慢病复诊提醒。
 
-后端已按 [docs/api.md](docs/api.md) 实现登录、号源目录、周模板排班、预约和模拟支付、签到叫号、慢病复诊提醒、消息中心和管理端统计。前端目前仍是登录和三个角色的布局壳子。
+后端已按 [docs/api.md](docs/api.md) 实现登录、号源目录、周模板排班、预约和模拟支付、签到叫号、慢病复诊提醒、消息中心和管理端统计；前端已实现患者端、医生工作站、管理端三端页面（支持联调与内置 Mock 模式）。
 
 ## 技术栈
 
@@ -13,9 +13,10 @@
 ## 目录
 
 ```
-backend/     Spring Boot
-frontend/    Vue 3 壳子（登录和三个角色的布局）
+backend/     Spring Boot 后端
+frontend/    Vue 3 三端前端（患者 / 医生 / 管理员）
 docs/api.md  接口契约
+e2e/         后端接口验收脚本（backend-flow.sh）与浏览器端到端验收（e2e/ui/）
 ```
 
 协作方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
@@ -46,6 +47,14 @@ npm run dev
 ```
 
 换地址时加上 `BASE_URL`，例如 `BASE_URL=http://localhost:8080 ./e2e/backend-flow.sh`。
+
+浏览器端到端验收见 `e2e/ui/README.md`（Playwright）：
+
+```bash
+cd e2e/ui
+npm install
+npm test
+```
 
 ## Docker
 

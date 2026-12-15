@@ -195,6 +195,54 @@ WHERE u.username = 'doctor_zhang'
     WHERE t.doctor_id = doc.id AND t.weekday = 6 AND t.day_period = 'AM'
   );
 INSERT INTO schedule_template (doctor_id, department_id, weekday, day_period, start_time, end_time, slot_minutes, capacity, enabled)
+SELECT doc.id, doc.department_id, 1, 'PM', '14:00:00', '17:00:00', 30, 2, TRUE
+FROM doctor doc JOIN sys_user u ON u.id = doc.user_id
+WHERE u.username = 'doctor_zhang'
+  AND NOT EXISTS (
+    SELECT 1 FROM schedule_template t
+    WHERE t.doctor_id = doc.id AND t.weekday = 1 AND t.day_period = 'PM'
+  );
+INSERT INTO schedule_template (doctor_id, department_id, weekday, day_period, start_time, end_time, slot_minutes, capacity, enabled)
+SELECT doc.id, doc.department_id, 2, 'PM', '14:00:00', '17:00:00', 30, 2, TRUE
+FROM doctor doc JOIN sys_user u ON u.id = doc.user_id
+WHERE u.username = 'doctor_zhang'
+  AND NOT EXISTS (
+    SELECT 1 FROM schedule_template t
+    WHERE t.doctor_id = doc.id AND t.weekday = 2 AND t.day_period = 'PM'
+  );
+INSERT INTO schedule_template (doctor_id, department_id, weekday, day_period, start_time, end_time, slot_minutes, capacity, enabled)
+SELECT doc.id, doc.department_id, 3, 'PM', '14:00:00', '17:00:00', 30, 2, TRUE
+FROM doctor doc JOIN sys_user u ON u.id = doc.user_id
+WHERE u.username = 'doctor_zhang'
+  AND NOT EXISTS (
+    SELECT 1 FROM schedule_template t
+    WHERE t.doctor_id = doc.id AND t.weekday = 3 AND t.day_period = 'PM'
+  );
+INSERT INTO schedule_template (doctor_id, department_id, weekday, day_period, start_time, end_time, slot_minutes, capacity, enabled)
+SELECT doc.id, doc.department_id, 4, 'PM', '14:00:00', '17:00:00', 30, 2, TRUE
+FROM doctor doc JOIN sys_user u ON u.id = doc.user_id
+WHERE u.username = 'doctor_zhang'
+  AND NOT EXISTS (
+    SELECT 1 FROM schedule_template t
+    WHERE t.doctor_id = doc.id AND t.weekday = 4 AND t.day_period = 'PM'
+  );
+INSERT INTO schedule_template (doctor_id, department_id, weekday, day_period, start_time, end_time, slot_minutes, capacity, enabled)
+SELECT doc.id, doc.department_id, 5, 'PM', '14:00:00', '17:00:00', 30, 2, TRUE
+FROM doctor doc JOIN sys_user u ON u.id = doc.user_id
+WHERE u.username = 'doctor_zhang'
+  AND NOT EXISTS (
+    SELECT 1 FROM schedule_template t
+    WHERE t.doctor_id = doc.id AND t.weekday = 5 AND t.day_period = 'PM'
+  );
+INSERT INTO schedule_template (doctor_id, department_id, weekday, day_period, start_time, end_time, slot_minutes, capacity, enabled)
+SELECT doc.id, doc.department_id, 6, 'PM', '14:00:00', '17:00:00', 30, 2, TRUE
+FROM doctor doc JOIN sys_user u ON u.id = doc.user_id
+WHERE u.username = 'doctor_zhang'
+  AND NOT EXISTS (
+    SELECT 1 FROM schedule_template t
+    WHERE t.doctor_id = doc.id AND t.weekday = 6 AND t.day_period = 'PM'
+  );
+INSERT INTO schedule_template (doctor_id, department_id, weekday, day_period, start_time, end_time, slot_minutes, capacity, enabled)
 SELECT doc.id, doc.department_id, 1, 'AM', '08:00:00', '11:30:00', 30, 2, TRUE
 FROM doctor doc JOIN sys_user u ON u.id = doc.user_id
 WHERE u.username = 'doctor_li'

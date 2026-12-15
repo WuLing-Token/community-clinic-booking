@@ -212,9 +212,17 @@ Playwright：8 条里 7 条通过，`统计看板数字和图表与接口一致`
 | `18-role-guard.png` | 角色隔离 |
 | `19-mobile-schedule.png` | 390×844 选医生 |
 | `20-mobile-home.png` | 390×844 患者首页 |
-| `21-admin-dashboard.png` | 看板，含错误的爽约率图 |
+| `21-admin-dashboard.png` | 看板（已修复医生爽约率图） |
 
 ## 合并建议
 
 不建议现在合并 PR #3。挂号、支付、签到、叫号、实时推送、权限和手机布局都通过了，但验收第 1 条要求爽约率图表和接口一致，这一条没过。把 `noShowRate` 改成用 `noShow / bookings` 计算（或让接口补上比率）后再合。
->>>>>>> origin/test/e2e-ui
+
+## 2026-12-15 修复与复验
+
+1. **修复管理端医生爽约率图表**：在 `frontend/src/views/admin/Dashboard.vue` 中，为 `byDoctor` 图表补充兜底计算 `item.noShowRate ?? (item.bookings ? Math.round((item.noShow / item.bookings) * 1000) / 10 : 0)`，与 `docs/api.md` 及后端 `StatsService.rate` 口径保持一致。
+2. **补充下午演示排班模板**：在 `backend/src/main/resources/data.sql` 中为 `doctor_zhang`（张伟）补充周一至周六 `14:00:00`–`17:00:00` 的下午周模板，确保下午时段同样可直接生成与预约当天号源。
+3. **复验结果**：
+   - 后端测试与打包：`mvn package -Dmaven.test.skip=false` 通过（常规测试 55/55 + UTC 时区专项测试 `SeedTimeZoneUtcTest` 1/1 全部通过）。
+   - 前端构建：`npm run build` 退出码 0（保留原有的 ECharts 分包体积提示）。
+   - 浏览器端到端验收：`e2e/ui` 下 `npm test` 全部通过（`8 passed (45.0s)`，包含「统计看板数字和图表与接口一致」），并更新 `e2e/ui/artifacts/*.png` 截图。

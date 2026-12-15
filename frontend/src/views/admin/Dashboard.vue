@@ -84,7 +84,11 @@ async function render() {
   ]), true)
   const doctors = stats.value.byDoctor || []
   charts.value[3].setOption(option('爽约率（按医生）', doctors.map((item) => item.name), [
-    { name: '爽约率%', type: 'bar', data: doctors.map((item) => item.noShowRate ?? 0) }
+    {
+      name: '爽约率%',
+      type: 'bar',
+      data: doctors.map((item) => item.noShowRate ?? (item.bookings ? Math.round((item.noShow / item.bookings) * 1000) / 10 : 0))
+    }
   ]), true)
 }
 
