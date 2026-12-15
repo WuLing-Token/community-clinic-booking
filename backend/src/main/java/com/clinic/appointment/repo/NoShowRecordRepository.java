@@ -13,4 +13,11 @@ public interface NoShowRecordRepository extends JpaRepository<NoShowRecord, Long
     List<NoShowRecord> findByWorkDateBetweenOrderByRecordedAtDesc(LocalDate from, LocalDate to);
 
     boolean existsByAppointmentId(Long appointmentId);
+
+    long countByUserId(Long userId);
+
+    long countByVisitorId(Long visitorId);
+
+    List<NoShowRecord> findByDepartmentIdAndWorkDateBetweenOrderByRecordedAtDesc(
+            Long departmentId, LocalDate from, LocalDate to);
 }

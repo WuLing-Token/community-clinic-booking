@@ -7,6 +7,7 @@ import com.clinic.appointment.domain.Visitor;
 import com.clinic.appointment.dto.AuthDtos.LoginResult;
 import com.clinic.appointment.dto.AuthDtos.Profile;
 import com.clinic.appointment.dto.AuthDtos.RegisterRequest;
+import com.clinic.appointment.dto.Requests.ProfileUpdate;
 import com.clinic.appointment.repo.UserAccountRepository;
 import com.clinic.appointment.repo.VisitorRepository;
 import com.clinic.appointment.security.AuthUser;
@@ -75,10 +76,28 @@ public class AuthService {
         return toResult(user);
     }
 
+    @Transactional
+    public Profile updateProfile(ProfileUpdate request) {
+        AuthUser current = SecurityUtils.current();
+        UserAccount user = users.findById(current.userId())
+                .orElseThrow(() -> new BusinessException(401, "未登录或登录已过期"));
+        user.setRealName(request.realName().trim());
+        user.setPhone(blankToNull(request.phone()));
+        user.setEmail(blankToNull(request.email()));
+        user.setSex(blankToNull(request.sex()));
+        user.setAge(request.age());
+        user.setIdCard(blankToNull(request.idCard()));
+        return toProfile(user);
+    }
+
     public Profile me() {
         AuthUser current = SecurityUtils.current();
         UserAccount user = users.findById(current.userId())
                 .orElseThrow(() -> new BusinessException(401, "未登录或登录已过期"));
+        return toProfile(user);
+    }
+
+    private Profile toProfile(UserAccount user) {
         return new Profile(user.getId(), user.getUsername(), user.getRealName(), user.getRole().name(),
                 user.getPhone(), user.getEmail(), user.getSex(), user.getAge(), user.getIdCard(), user.getStatus());
     }

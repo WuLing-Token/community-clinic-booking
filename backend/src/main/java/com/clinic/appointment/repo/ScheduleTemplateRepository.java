@@ -15,4 +15,6 @@ public interface ScheduleTemplateRepository extends JpaRepository<ScheduleTempla
     Optional<ScheduleTemplate> findByDoctorIdAndWeekdayAndPeriod(Long doctorId, Integer weekday, String period);
 
     List<ScheduleTemplate> findByDoctorIdAndEnabledTrue(Long doctorId);
+
+    List<ScheduleTemplate> findByDoctorIdOrderByWeekdayAscPeriodAsc(Long doctorId);
 }

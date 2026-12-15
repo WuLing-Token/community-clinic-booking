@@ -1,5 +1,6 @@
 package com.clinic.appointment.domain;
 
+import com.clinic.appointment.common.AppClock;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -56,7 +57,7 @@ public class ClinicMessage {
     @PrePersist
     public void prePersist() {
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = AppClock.dateTime();
         }
         if (readFlag == null) {
             readFlag = false;
