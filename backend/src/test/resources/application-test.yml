@@ -1,0 +1,11 @@
+# 测试 profile，和 h2 一起激活。把数据源钉在内存库上，避免本机环境变量把测试指到 MySQL。
+spring:
+  datasource:
+    url: jdbc:h2:mem:clinic;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;LOCK_TIMEOUT=20000
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
