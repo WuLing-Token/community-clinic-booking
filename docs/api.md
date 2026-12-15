@@ -6,7 +6,7 @@
 Authorization: Bearer <token>
 ```
 
-服务端推送（SSE）不能自定义请求头，用查询参数：`/api/patient/stream?access_token=<token>`、`/api/doctor/stream?access_token=<token>`。
+服务端推送（SSE）使用 `text/event-stream`。浏览器 `EventSource` 不能自定义请求头，订阅必须把登录令牌放在查询参数里：`/api/patient/stream?access_token=<token>`、`/api/doctor/stream?access_token=<token>`。`access_token` 与登录返回的 `token` 相同。只有路径包含 `/stream` 时才接受该参数；其它接口只认请求头 `Authorization: Bearer <token>`。`/stream` 若同时带了请求头，请求头同样有效。
 
 ## 统一响应
 
@@ -26,8 +26,9 @@ Authorization: Bearer <token>
 | --- | --- |
 | 0 | 成功 |
 | 400 | 参数或业务错误，直接展示 message |
-| 401 | 未登录或登录过期 |
-| 403 | 角色不符 |
+| 401 | 未登录或登录已过期 |
+| 403 | 没有权限 |
+| 404 | 接口不存在 |
 | 500 | 未预期错误 |
 
 时间格式：日期 `yyyy-MM-dd`，时间 `HH:mm:ss`，日期时间 `yyyy-MM-ddTHH:mm:ss`。金额为数字，单位元。
@@ -72,17 +73,17 @@ Authorization: Bearer <token>
 5. 取消、未支付超时都要把 `bookedCount` 减回去。爽约不归还号源。
 6. 只有排班 `PUBLISHED`、时段未过期、且有剩余号源才能挂。
 
-未支付订单的 `holdExpireAt = now + clinic.booking.hold-minutes`（默认 10 分钟）。定时任务扫描超时的 `UNPAID`，改为 `CANCELLED`，支付单 `CLOSED`，释放号源，并写一条消息。
+未支付订单的 `holdExpireAt = now + clinic.booking.hold-minutes`（默认 10 分钟）。定时任务扫描超时的 `UNPAID`（`holdExpireAt <= now`），改为 `CANCELLED`，支付单 `CLOSED`，释放号源，并写一条消息。改约仍处于待支付时，会按当前时间重新计算 `holdExpireAt`。
 
 ## 爽约
 
 时段结束再过 `clinic.booking.noshow-grace-minutes`（默认 30 分钟）仍是 `BOOKED` 的，自动改为 `NO_SHOW`，并插入 `no_show_record`。医生也可以对「已预约且未签到」手动标记爽约。
 
-同一就诊人在 `clinic.booking.noshow-window-days`（默认 90）天内爽约达到 `clinic.booking.noshow-limit`（默认 3）次，拒绝新的预约。
+同一就诊人在 `clinic.booking.noshow-window-days`（默认 90）天内爽约达到 `clinic.booking.noshow-limit`（默认 3）次，拒绝新的预约。计数按爽约记录的就诊日。爽约后，该单尚未发送的提醒改为 `CANCELLED`。
 
 ## 慢病复诊
 
-就诊人 `chronicFlag = true` 时，挂号单复制 `chronicTags`，`chronicRevisit = true`。医生工作站显示「慢病」徽章。完成就诊时若未传 `followUpDate`，默认今天加 `clinic.follow-up.default-days`（30）天，并生成一条 `FOLLOW_UP` 待发送消息。
+就诊人 `chronicFlag = true` 时，挂号单复制 `chronicTags`，`chronicRevisit = true`。医生工作站显示「慢病」徽章。完成就诊时若未传 `followUpDate`，默认今天加 `clinic.follow-up.default-days`（30）天，并生成一条 `FOLLOW_UP` 待发送消息。该消息的 `planTime` 为复诊日当天 `08:00:00`，到点后由定时任务改为 `SENT` 并推送。
 
 ## 提醒
 
@@ -300,11 +301,15 @@ SSE 事件名：`ping`（连上时）、`message`（一条消息对象）、`que
 
 ### `POST /api/patient/appointments/{id}/cancel`
 
-请求：`{ "reason" }`，可空。仅 `UNPAID`、`BOOKED` 可取消。已支付则退款（`REFUNDED`），并释放号源。
+请求：`{ "reason" }`，可空，也可以不传请求体。仅 `UNPAID`、`BOOKED` 可取消。已支付则退款（`REFUNDED`），未支付则支付单 `CLOSED`。两种情况都释放号源。响应为挂号单。
+
+### `POST /api/patient/appointments/{id}/reschedule`
+
+请求：`{ "slotId" }`。仅 `UNPAID`、`BOOKED`。先按号源 id 顺序加行锁，释放原号源再占用新号源，规则与新建预约相同（未发布、已过期、号源已满、同一就诊人重复占用、当日上限、爽约上限）。改到当前号源时直接返回原挂号单。待支付会刷新 `holdExpireAt`，挂号费改为新科室价格；已支付不改金额。已支付时作废旧的待发送提醒，并按新的就诊时间重新生成仍在未来的就诊前提醒。不新增消息类型。响应为挂号单。
 
 ### `POST /api/patient/appointments/{id}/check-in`
 
-仅就诊日当天、状态为 `BOOKED`。变为 `CHECKED_IN`。
+仅就诊日当天、状态为 `BOOKED`。变为 `CHECKED_IN`。排队号在签到时分配，按「医生 + 就诊日 + 上下午」从 1 递增。响应为挂号单。`aheadCount` 只统计同一上下午里仍在候诊、且会排在自己前面的人，并加上正在就诊的 1 人。
 
 ### `GET /api/patient/appointments/{id}/queue`
 
@@ -346,7 +351,9 @@ SSE 事件名：`ping`（连上时）、`message`（一条消息对象）、`que
 
 ### `POST /api/doctor/call-next`
 
-无请求体。若已有就诊中的患者，返回「请先完成或过号当前患者」。否则取第一位候诊（未过号优先，再按排队号）改为 `IN_VISIT`，推送叫号；若后面还有人，给下一位推「即将轮到」。
+无请求体。若已有就诊中的患者，返回「请先完成或过号当前患者」。否则取第一位候诊（上午先于下午，未过号优先，再按排队号）改为 `IN_VISIT`，推送叫号；若后面还有人，给下一位推「即将轮到」。没有候诊患者时返回「当前没有候诊患者」。响应为被叫到的挂号单。
+
+`recall`、`skip`、`complete`、`no-show` 的响应 `data` 同样是挂号单。没有就诊中的患者时，重呼和过号返回「当前没有就诊中的患者」。
 
 ### `POST /api/doctor/recall`
 
@@ -447,7 +454,7 @@ SSE 事件名：`ping`（连上时）、`message`（一条消息对象）、`que
 
 请求：`{ "doctorIds": [1], "startDate", "endDate", "publish": true }`
 
-`doctorIds` 为空表示全部启用医生。按启用的周模板，在日期范围内按星期生成半天排班，并把起止时间按 `slotMinutes` 切成号源，每段容量为 `capacity`。已存在的「医生 + 日期 + 上下午」跳过。跨度最多 31 天。
+`doctorIds` 为空表示全部启用医生。按启用的周模板，在日期范围内按星期生成半天排班，并把起止时间按 `slotMinutes` 切成号源，每段容量为 `capacity`。尾段不足一个粒度时仍生成一段，结束时间对齐班次结束。已存在的「医生 + 日期 + 上下午」跳过，因此重复生成是幂等的；并发同时生成同一条时返回数据冲突。跨度最多 31 天。`from` / `to` 都省略时，排班查询默认从今天起 14 天。
 
 响应：`{ "createdSchedules": 10, "createdSlots": 70, "skipped": 2 }`
 
@@ -495,4 +502,4 @@ SSE 事件名：`ping`（连上时）、`message`（一条消息对象）、`que
 
 ## 已实现与待实现
 
-当前骨架只实现了认证三个接口。上表其余接口按本契约实现，路径和字段不要改名。
+除认证外，上表业务接口均已实现。路径和字段不要改名。新增的改约接口见患者端 `reschedule`。
